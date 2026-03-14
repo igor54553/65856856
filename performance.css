@@ -1,0 +1,215 @@
+/* ===== PERFORMANCE — максимальна плавність, 120Hz feel ===== */
+
+/* 1. Плавний скрол — нативний smooth + правильний offset */
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 80px;
+    overflow-anchor: none; /* Запобігає стрибкам при завантаженні контенту */
+}
+
+section[id] {
+    scroll-margin-top: 80px;
+}
+
+@media (max-width: 1024px) {
+    html {
+        scroll-padding-top: 70px;
+    }
+    section[id] {
+        scroll-margin-top: 70px;
+    }
+}
+
+@media (max-width: 480px) {
+    html {
+        scroll-padding-top: 60px;
+    }
+    section[id] {
+        scroll-margin-top: 60px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}
+
+/* 2. Touch — кращий scroll на мобільних */
+body {
+    -webkit-overflow-scrolling: touch;
+    touch-action: manipulation;
+}
+
+/* 3. GPU-шар для важких контейнерів */
+.hero,
+.hero__background,
+.hero__content-wrapper,
+.animated-bg,
+.sidebar,
+.mobile-menu,
+.mobile-header,
+.gallery__grid--premium,
+.testimonials__carousel,
+.course-description__bento,
+.courses__grid-five,
+.booking__wrapper,
+.main-content {
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+/* 4. Секції — paint containment (без layout — викликав лаги) */
+section[id],
+.gallery__card,
+.gallery__card-frame,
+.course__card,
+.testimonial__card,
+.program__card-inner,
+.booking__form-wrapper {
+    contain: paint;
+}
+
+/* 4b. content-visibility вимкнено — викликає стрибки при скролі між gallery і testimonials */
+
+/* 5. Scroll progress — compositor-only */
+.scroll-progress {
+    transform: translateZ(0);
+    will-change: transform;
+}
+
+/* 6. AOS елементи — GPU-анімації */
+[data-aos] {
+    transform: translateZ(0);
+}
+
+[data-aos].aos-animate {
+    transform: translateZ(0);
+}
+
+/* 7. Картки — ізольований paint */
+.gallery__card--premium,
+.course__card-elegant,
+.program__card {
+    contain: paint;
+}
+
+/* 8. Зображення — без дорогих фільтрів при scroll */
+/* Якість зображень — чіткий рендеринг, GPU-прискорення */
+.company__photo-img,
+.course-description__photo-img,
+.courses__photo-img,
+.testimonials__photo-img,
+.booking__photo-img,
+.gallery__photo-img,
+.gallery__photo img,
+.hero__image,
+.hero__portrait-img,
+.hero__mobile-portrait-img {
+    image-rendering: high-quality !important;
+    image-rendering: -webkit-optimize-contrast !important;
+    transform: translateZ(0);
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+}
+
+/* 9. will-change — тільки для активної анімації */
+.mobile-menu {
+    will-change: transform;
+}
+
+.mobile-menu:not(.active) {
+    will-change: auto;
+}
+
+.hero__glow-orb,
+.hero__decor,
+.hero__leaf,
+.particle {
+    will-change: transform;
+}
+
+/* 10. Мобільні — зменшити дорогі ефекти */
+@media (max-width: 768px) {
+    .mobile-header,
+    .mobile-menu {
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+    }
+    
+    .mobile-menu__backdrop.active {
+        backdrop-filter: blur(2px);
+        -webkit-backdrop-filter: blur(2px);
+    }
+}
+
+@media (max-width: 480px) {
+    .mobile-header,
+    .mobile-menu {
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+    }
+}
+
+/* 11. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .hero__glow-orb,
+    .hero__decor,
+    .hero__leaf,
+    .particle,
+    .hero__scroll-indicator,
+    .cursor-glow,
+    .cursor-dot,
+    .mobile-menu {
+        will-change: auto !important;
+    }
+    
+    [data-aos] {
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* 12. Preloader — GPU */
+.preloader__glow,
+.preloader__sparkle,
+.preloader__nail,
+.preloader__icon {
+    transform: translateZ(0);
+}
+
+/* 13. Cursor glow — GPU */
+.cursor-glow,
+.cursor-dot {
+    transform: translateZ(0);
+    will-change: transform;
+}
+
+/* 14. Запобігання layout thrash — фіксовані елементи */
+.mobile-header,
+.sidebar,
+.scroll-progress {
+    contain: layout style paint;
+}
+
+/* 15. Skip link — доступність */
+.skip-link {
+    position: absolute;
+    top: -100px;
+    left: 16px;
+    z-index: 10001;
+    padding: 12px 20px;
+    background: #FF7F50;
+    color: #0a0a0a;
+    font-weight: 600;
+    border-radius: 8px;
+    transition: top 0.2s ease;
+}
+
+.skip-link:focus {
+    top: 16px;
+    outline: 2px solid #FFF8DC;
+    outline-offset: 2px;
+}
+
+
